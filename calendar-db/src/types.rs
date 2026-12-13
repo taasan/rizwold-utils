@@ -3,7 +3,7 @@ use core::{fmt, num::NonZeroU8};
 use chrono::{DateTime, NaiveDate, Utc};
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{Assign, FromSql, FromSqlError, FromSqlResult, ValueRef},
 };
 use uuid::Uuid;
 
@@ -126,8 +126,9 @@ impl FromSql for Url {
 }
 
 impl ToSql for Url {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(ToSqlOutput::from(self.0.as_str()))
+    #[inline]
+    fn to_sql(&self, a: Assign<'_>) -> ::rusqlite::Result<()> {
+        a.assign_transient_text(self.to_string())
     }
 }
 
@@ -162,8 +163,9 @@ impl FromSql for UnixTimestamp {
 }
 
 impl ToSql for UnixTimestamp {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(ToSqlOutput::from(self.0.to_string()))
+    #[inline]
+    fn to_sql(&self, a: Assign<'_>) -> ::rusqlite::Result<()> {
+        a.assign_transient_text(self.to_string())
     }
 }
 
