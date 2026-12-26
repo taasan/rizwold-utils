@@ -16,10 +16,10 @@ const INVALID_NORWEGIAN_POST_CODE: &str =
 ///
 /// ```
 /// use postgang::bring_client::NorwegianPostalCode;
-/// let postal_code = NorwegianPostalCode::try_from("0001").unwrap();
+/// let postal_code = "0001".parse::<NorwegianPostalCode>().unwrap();
 /// assert_eq!(postal_code.to_string(), "0001");
-/// assert!(NorwegianPostalCode::try_from("10000").is_err());
-/// assert!(NorwegianPostalCode::try_from("999").is_err());
+/// assert!("10000".parse::<NorwegianPostalCode>().is_err());
+/// assert!("999".parse::<NorwegianPostalCode>().is_err());
 /// ```
 pub struct NorwegianPostalCode(u16);
 
@@ -33,10 +33,10 @@ impl Display for InvalidPostalCode {
     }
 }
 
-impl<'a> TryFrom<&'a str> for NorwegianPostalCode {
-    type Error = InvalidPostalCode;
+impl core::str::FromStr for NorwegianPostalCode {
+    type Err = InvalidPostalCode;
 
-    fn try_from(value: &'a str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         if value.len() != 4 || !value.bytes().all(|c| c.is_ascii_digit()) {
             Err(InvalidPostalCode(INVALID_NORWEGIAN_POST_CODE))
         } else {
@@ -79,9 +79,10 @@ impl Debug for ApiKey {
     }
 }
 
-impl TryFrom<&str> for ApiKey {
-    type Error = InvalidApiKey;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for ApiKey {
+    type Err = InvalidApiKey;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(Self::new(
             HeaderValue::from_str(value).map_err(|_| InvalidApiKey)?,
         ))
@@ -94,8 +95,8 @@ mod test {
     use super::ApiKey;
 
     #[test]
-    fn test_api_key_try_from_str() {
-        let x = ApiKey::try_from("aaaa").unwrap();
+    fn test_parse_api_key_str() {
+        let x = "aaaa".parse::<ApiKey>().unwrap();
         assert!(x.0.is_sensitive());
     }
 }
@@ -112,10 +113,10 @@ pub struct ApiUid(HeaderValue);
 /// A possible error when converting an [`ApiUid`] from a string.
 pub struct InvalidApiUid;
 
-impl TryFrom<&str> for ApiUid {
-    type Error = InvalidApiUid;
+impl core::str::FromStr for ApiUid {
+    type Err = InvalidApiUid;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(Self(
             HeaderValue::from_str(value).map_err(|_| InvalidApiUid)?,
         ))

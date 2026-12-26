@@ -97,10 +97,10 @@ fn has_username(url: &url::Url) -> bool {
     !url.username().is_empty()
 }
 
-impl TryFrom<&str> for Url {
-    type Error = InvalidUrl;
+impl core::str::FromStr for Url {
+    type Err = InvalidUrl;
 
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         let url = url::Url::parse(s)?;
         if is_http_or_https(&url) && !has_password(&url) && !has_username(&url) {
             Ok(Self(url))
@@ -110,18 +110,10 @@ impl TryFrom<&str> for Url {
     }
 }
 
-impl TryFrom<String> for Url {
-    type Error = InvalidUrl;
-
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        Self::try_from(value.as_str())
-    }
-}
-
 impl FromSql for Url {
     fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
         let url = value.as_str()?;
-        url.try_into().map_err(|_| FromSqlError::InvalidType)
+        url.parse().map_err(|_| FromSqlError::InvalidType)
     }
 }
 
@@ -174,26 +166,26 @@ mod test {
     use super::*;
 
     #[test]
-    fn test_url_try_from_valid() {
-        let result = Url::try_from("http://localhost/");
+    fn test_parse_url_valid() {
+        let result = "http://localhost/".parse::<Url>();
         assert!(result.is_ok());
     }
 
     #[test]
-    fn test_url_try_from_invalid_scheme() {
-        let result = Url::try_from("ftp://localhost/");
+    fn test_parse_url_invalid_scheme() {
+        let result = "ftp://localhost/".parse::<Url>();
         assert!(result.is_err());
     }
 
     #[test]
-    fn test_url_with_username() {
-        let result = Url::try_from("http://user@localhost/");
+    fn test_parse_url_with_username() {
+        let result = "http://user@localhost/".parse::<Url>();
         assert!(result.is_err());
     }
 
     #[test]
-    fn test_url_with_password() {
-        let result = Url::try_from("http://:pass@localhost/");
+    fn test_parse_url_with_password() {
+        let result = "http://:pass@localhost/".parse::<Url>();
         assert!(result.is_err());
     }
 }
