@@ -141,28 +141,25 @@ impl Repository for Sqlite3Repo {
                 naive_datetime.and_local_timezone(rrule::Tz::LOCAL).unwrap();
 
             let str_val: Option<String> = row.get(7)?;
-            let rrule = str_val.map_or_else(
-                || None,
-                |str_val| {
-                    let str_val = str_val.trim();
-                    if str_val.is_empty() {
-                        return None;
-                    }
-                    match str_val.parse::<rrule::RRule<rrule::Unvalidated>>() {
-                        Ok(x) => match x.validate(rrule_dtstart) {
-                            Ok(x) => Some(x),
-                            Err(err) => {
-                                error!("Unable to read RRULE {err}");
-                                None
-                            }
-                        },
+            let rrule = str_val.and_then(|str_val| {
+                let str_val = str_val.trim();
+                if str_val.is_empty() {
+                    return None;
+                }
+                match str_val.parse::<rrule::RRule<rrule::Unvalidated>>() {
+                    Ok(x) => match x.validate(rrule_dtstart) {
+                        Ok(x) => Some(x),
                         Err(err) => {
                             error!("Unable to read RRULE {err}");
                             None
                         }
+                    },
+                    Err(err) => {
+                        error!("Unable to read RRULE {err}");
+                        None
                     }
-                },
-            );
+                }
+            });
             Ok(Event {
                 id,
                 calendar_id,

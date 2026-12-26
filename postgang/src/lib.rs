@@ -21,15 +21,17 @@ pub fn io_error_to_string(err: &io::Error, path: &Path) -> String {
 }
 
 fn postal_code_parser(value: &str) -> Result<NorwegianPostalCode, String> {
-    NorwegianPostalCode::try_from(value).map_err(|err| err.to_string())
+    value
+        .parse::<NorwegianPostalCode>()
+        .map_err(|err| err.to_string())
 }
 
 fn parse_api_key(value: &str) -> Result<ApiKey, String> {
-    ApiKey::try_from(value).map_err(|err| format!("{err:?}"))
+    value.parse().map_err(|err| format!("{err:?}"))
 }
 
 fn parse_api_uid(value: &str) -> Result<ApiUid, String> {
-    ApiUid::try_from(value).map_err(|err| format!("{err:?}"))
+    value.parse().map_err(|err| format!("{err:?}"))
 }
 
 #[derive(ClapParser, Debug)]
